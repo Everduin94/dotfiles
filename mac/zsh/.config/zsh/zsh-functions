@@ -244,3 +244,60 @@ function zsh_add_completion() {
 	completion_file="$(basename "${completion_file_path}")"
 	if [ "$2" = true ] && compinit "${completion_file:1}"
 }
+
+# Launch Chrome with a remote debugging port using a copy of an authenticated profile.
+# Chrome 136+ refuses remote debugging on the default user-data-dir, so copy it to /tmp.
+# Usage: chrome-debug [port=9222] [profile=Default]
+function chrome-debug() {
+    local port="${1:-9222}"
+    local profile="${2:-Default}"
+    local src="$HOME/Library/Application Support/Google/Chrome"
+    local chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+
+    # Kill whatever already holds the port, then start fresh.
+    local pids old_dirs pid i
+    pids=(${(f)"$(lsof -nP -t -iTCP:"$port" -sTCP:LISTEN 2>/dev/null)"})
+    if (( ${#pids} )); then
+        echo "chrome-debug: killing existing listener(s) on $port: ${pids[*]}"
+        old_dirs=()
+        for pid in $pids; do
+            old_dirs+=(${(f)"$(ps -o command= -p "$pid" 2>/dev/null | rg -o -- '--user-data-dir=/tmp/chrome-auth-[^ ]+' | cut -d= -f2)"})
+        done
+        kill $pids 2>/dev/null
+        for i in {1..50}; do
+            lsof -nP -t -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1 || break
+            sleep 0.1
+        done
+        if lsof -nP -t -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1; then
+            kill -9 $(lsof -nP -t -iTCP:"$port" -sTCP:LISTEN) 2>/dev/null
+            sleep 0.5
+        fi
+        if lsof -nP -t -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1; then
+            echo "chrome-debug: port $port still busy after kill" >&2
+            return 1
+        fi
+        (( ${#old_dirs} )) && rm -rf $old_dirs
+    fi
+
+    local dest
+    dest="$(mktemp -d /tmp/chrome-auth-XXXXXX)" || return 1
+    if ! cp -R "$src/$profile" "$dest/$profile" || ! cp "$src/Local State" "$dest/Local State"; then
+        echo "chrome-debug: failed to copy profile (Full Disk Access for terminal?)" >&2
+        rm -rf "$dest"
+        return 1
+    fi
+    rm -f "$dest"/Singleton{Lock,Socket,Cookie}
+    rm -f "$dest/$profile/"{"Current Session","Current Tabs","Last Session","Last Tabs"}
+
+    echo "chrome-debug: port $port, profile $profile, data dir $dest"
+    "$chrome" \
+        --remote-debugging-port="$port" \
+        --remote-debugging-address=127.0.0.1 \
+        --user-data-dir="$dest" \
+        --profile-directory="$profile" \
+        --no-first-run \
+        --no-default-browser-check \
+        --disable-sync \
+        --disable-blink-features=AutomationControlled \
+        >/dev/null 2>&1 &!
+}

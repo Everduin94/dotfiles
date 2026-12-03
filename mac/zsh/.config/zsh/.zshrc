@@ -144,3 +144,34 @@ function create-task() {
   bun "$HOME/.pi/turso-poller-tui/scripts/create-task.ts" "$@"
 }
 alias ct=create-task
+
+# pr-poller: keeps my open CXP PRs green (conflicts, failed CI, bot review threads).
+# Runs in a detached zmx session named "pr-poller", so closing the terminal doesn't stop it.
+#   prp start | stop | restart | status | logs | once | dry [--pr N] | agents | reports
+function pr-poller() {
+  local script="$HOME/dev/rogue/assets/scripts/github/pr-poller.ts"
+  local logfile="$HOME/.pi/pr-poller/poller.log"
+  local running
+  running=$(zmx list 2>/dev/null | rg '^\s*name=pr-poller\t' | rg -v 'ended=')
+  case "${1:-status}" in
+    start)
+      if [[ -n "$running" ]]; then echo "pr-poller already running (prp logs)"; return 0; fi
+      zmx kill pr-poller --force >/dev/null 2>&1  # drop a finished session with the same name
+      mkdir -p "${logfile:h}"
+      zmx run pr-poller -d /bin/sh -c "bun '$script' 2>&1 | tee -a '$logfile'" >/dev/null &&
+        echo "pr-poller started (prp logs to follow, prp stop to stop)" ;;
+    stop) zmx kill pr-poller --force >/dev/null 2>&1 && echo "pr-poller stopped" || echo "pr-poller not running" ;;
+    restart) pr-poller stop; pr-poller start ;;
+    status) [[ -n "$running" ]] && echo "pr-poller running" || echo "pr-poller stopped"; pr-poller agents ;;
+    logs) tail -n 50 -f "$logfile" ;;
+    once) shift; bun "$script" --once "$@" ;;
+    dry) shift; bun "$script" --once --dry-run --print-prompt "$@" ;;
+    agents) zmx list 2>/dev/null | rg 'pr-poller=1' || echo 'no pr-poller agents' ;;
+    reports) ls -t "$HOME/.pi/pr-poller/reports" 2>/dev/null | head -n 10 ;;
+    *) echo "usage: prp start|stop|restart|status|logs|once|dry [--pr N]|agents|reports"; return 1 ;;
+  esac
+}
+alias prp=pr-poller
+
+# pr-ready: copy review-ready CXP PRs (markdown links + approvals needed) to the clipboard. `prr --print` = stdout only.
+alias prr='bun ~/dev/rogue/assets/scripts/github/pr-ready.ts'

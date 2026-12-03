@@ -27,6 +27,38 @@
       {
         "matched_phrase": "Hibai",
         "output": "yabai"
+      },
+      {
+        "matched_phrase": "my.files",
+        "output": "dotfiles"
+      },
+      {
+        "matched_phrase": "Chrome debug",
+        "output": "chrome-debug"
+      },
+      {
+        "matched_phrase": "Sketchy Bar",
+        "output": "sketchybar"
+      },
+      {
+        "matched_phrase": "WebEx",
+        "output": "Webex"
+      },
+      {
+        "matched_phrase": "Cisco Secure Connect",
+        "output": "Cisco Secure Client"
+      },
+      {
+        "matched_phrase": "polar",
+        "output": "pr-poller"
+      },
+      {
+        "matched_phrase": "PRP",
+        "output": "prp"
+      },
+      {
+        "matched_phrase": "work start",
+        "output": "work-start"
       }
     ],
     "transformations": [],

@@ -6,6 +6,11 @@ alias nv="NVIM_TRANSPARENT=1 nvim"
 
 # ZMX
 alias za='zmx-select'
+# Phase of every pi in zmx (labels the pis set with pi-status.py set), no tokens. `pis --ended` adds finished ones.
+alias pis="$HOME/dev/rogue/assets/scripts/pi/pi-status.py"
+
+# Work day startup: VPN, apps, chrome-debug, pr-poller, local IQ pi, yabai spaces. `work-start --no-agent --no-place`
+alias work-start="$HOME/.config/zsh/scripts/work-start.zsh"
 
 # TMUX
 # alias tmux="TERM=xterm-256color tmux -2"
@@ -110,8 +115,8 @@ sv () {
  
 alias figma="noglob figma"
  
-alias cx-platform-login="~/.pi/agent/paladin/projects/avf/scripts/core/onprem-auth-login.sh"
-alias cx-platform-link="~/.pi/agent/paladin/projects/avf/scripts/core/onprem-auth-link.sh"
+alias cx-platform-login="~/dev/rogue/assets/scripts/cxp-auth/onprem-auth-login.sh"
+alias cx-platform-link="~/dev/rogue/assets/scripts/cxp-auth/onprem-auth-link.sh"
  
 
 

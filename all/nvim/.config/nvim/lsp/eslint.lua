@@ -96,6 +96,7 @@ return {
   settings = {
     validate = "on",
     format = false,
+    rulesCustomizations = {},
     codeActionOnSave = {
       enable = false,
       mode = "all",

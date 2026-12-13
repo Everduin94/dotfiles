@@ -22,6 +22,7 @@ vim.lsp.enable({
   "eslint",
   "lua_ls",
   "zls",
+  "cooklang",
 })
 
 -- Native replacement for nvim-lspconfig's `:LspRestart`. Stops the clients

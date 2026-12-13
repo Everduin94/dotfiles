@@ -245,24 +245,42 @@ function zsh_add_completion() {
 	if [ "$2" = true ] && compinit "${completion_file:1}"
 }
 
-# Launch Chrome with a remote debugging port using a copy of an authenticated profile.
-# Chrome 136+ refuses remote debugging on the default user-data-dir, so copy it to /tmp.
-# Usage: chrome-debug [port=9222] [profile=Default]
+# Launch Chrome with a remote debugging port on a persistent copy of a profile.
+# Chrome 136+ refuses remote debugging on the default user-data-dir, and Chrome
+# encrypts cookies with a data-dir-specific key (v11 vs the live profile's v10),
+# so copied cookies are undecryptable and Chrome wipes them. Auth cannot be
+# seeded: sign in once in the debug profile and the sessions stick from then on.
+# The profile can be a directory (Default, Profile 1) or a profile name (Erik).
+# Usage: chrome-debug [port=9222] [profile-name=Erik | profile-dir]
 function chrome-debug() {
     local port="${1:-9222}"
-    local profile="${2:-Default}"
+    local profile="${2:-Erik}"
     local src="$HOME/Library/Application Support/Google/Chrome"
+    local dest="${CHROME_DEBUG_DIR:-$HOME/.chrome-debug-profile}"
     local chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
-    # Kill whatever already holds the port, then start fresh.
-    local pids old_dirs pid i
+    # Resolve a profile name (Erik, erik@example.com) to its directory (Profile 1).
+    if [[ "$profile" != Default && "$profile" != Profile\ * ]]; then
+        local wanted="$profile" resolved
+        resolved=$(jq -r --arg n "$wanted" '
+            .profile.info_cache | to_entries[]
+            | select(
+                ((.value.name // "") | ascii_downcase) == ($n | ascii_downcase)
+                or ((.value.gaia_name // "") | ascii_downcase) == ($n | ascii_downcase)
+                or ((.value.user_name // "") | ascii_downcase) == ($n | ascii_downcase))
+            | .key' "$src/Local State" 2>/dev/null | head -1)
+        if [[ -z "$resolved" ]]; then
+            echo "chrome-debug: no Chrome profile named '$wanted' (jq + Local State?)" >&2
+            return 1
+        fi
+        profile="$resolved"
+    fi
+
+    # Kill whatever already holds the port.
+    local pids i
     pids=(${(f)"$(lsof -nP -t -iTCP:"$port" -sTCP:LISTEN 2>/dev/null)"})
     if (( ${#pids} )); then
         echo "chrome-debug: killing existing listener(s) on $port: ${pids[*]}"
-        old_dirs=()
-        for pid in $pids; do
-            old_dirs+=(${(f)"$(ps -o command= -p "$pid" 2>/dev/null | rg -o -- '--user-data-dir=/tmp/chrome-auth-[^ ]+' | cut -d= -f2)"})
-        done
         kill $pids 2>/dev/null
         for i in {1..50}; do
             lsof -nP -t -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1 || break
@@ -276,18 +294,35 @@ function chrome-debug() {
             echo "chrome-debug: port $port still busy after kill" >&2
             return 1
         fi
-        (( ${#old_dirs} )) && rm -rf $old_dirs
     fi
 
-    local dest
-    dest="$(mktemp -d /tmp/chrome-auth-XXXXXX)" || return 1
-    if ! cp -R "$src/$profile" "$dest/$profile" || ! cp "$src/Local State" "$dest/Local State"; then
-        echo "chrome-debug: failed to copy profile (Full Disk Access for terminal?)" >&2
-        rm -rf "$dest"
-        return 1
+    # Seed the debug profile once; after that it is the source of truth.
+    # Cookies cannot be carried over (see header), so the seed only brings prefs,
+    # bookmarks, history and extensions -- caches and site storage are skipped
+    # (they are ~2.5G of the ~2.6G profile).
+    if [[ ! -f "$dest/Local State" ]]; then
+        echo "chrome-debug: first run, seeding $dest from profile $profile"
+        echo "chrome-debug: chrome cookies are per-data-dir, so sign-ins must be redone once in this window" >&2
+        mkdir -p "$dest/$profile" || return 1
+        local -a skip=(
+            'Cache/' 'Code Cache/' 'GPUCache/' 'GrShaderCache/' 'ShaderCache/'
+            'DawnGraphiteCache/' 'DawnWebGPUCache/' 'GPUPersistentCache/'
+            'Service Worker/' 'IndexedDB/' 'Shared Dictionary/' 'WebStorage/'
+            'File System/' 'blob_storage/' 'Media Cache/' 'Application Cache/'
+            'BudgetDatabase/' 'AutofillStrikeDatabase/' 'Segmentation Platform/'
+        )
+        local -a ex; local d
+        for d in $skip; do ex+=(--exclude "$d"); done
+        if ! cp "$src/Local State" "$dest/Local State" \
+            || ! rsync -a "${ex[@]}" "$src/$profile/" "$dest/$profile/"; then
+            echo "chrome-debug: failed to copy profile (Full Disk Access for terminal? / rsync?)..." >&2
+            rm -rf "$dest"
+            return 1
+        fi
+        rm -f "$dest/$profile/"{"Current Session","Current Tabs","Last Session","Last Tabs"}
+        echo "chrome-debug: seeded $(du -sh "$dest" | cut -f1)"
     fi
     rm -f "$dest"/Singleton{Lock,Socket,Cookie}
-    rm -f "$dest/$profile/"{"Current Session","Current Tabs","Last Session","Last Tabs"}
 
     echo "chrome-debug: port $port, profile $profile, data dir $dest"
     "$chrome" \

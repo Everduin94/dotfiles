@@ -91,7 +91,29 @@ function M.refresh(bufnr)
   end
 end
 
+-- Third-party grammar: nvim-treesitter does not ship a cooklang parser, so
+-- register it here for `:TSInstall cooklang`. Note the branch: the grammar's
+-- default branch is `master`, not `main`, and it ships no queries — ours live
+-- in queries/cooklang/.
+local function register_cooklang()
+  local ok, parsers = pcall(require, "nvim-treesitter.parsers")
+  if not ok then
+    return
+  end
+
+  parsers.cooklang = {
+    install_info = {
+      url = "https://github.com/addcninblue/tree-sitter-cooklang",
+      files = { "src/parser.c" },
+      branch = "master",
+    },
+    filetype = "cooklang",
+  }
+end
+
 function M.setup()
+  register_cooklang()
+
   vim.treesitter.language.register("tsx", { "javascriptreact", "typescriptreact" })
   vim.treesitter.language.register("html", { "htmlangular" })
 

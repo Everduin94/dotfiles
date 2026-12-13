@@ -4,14 +4,14 @@
       "rev": "e068ab5f8261f23f6f71ffd8791ae40315b77b9c",
       "src": "https://github.com/catppuccin/nvim"
     },
-    "easyjump.tmux": {
-      "rev": "06fc9e111ac3ff916e6834262ebc4171284424ce",
-      "src": "https://github.com/roy2220/easyjump.tmux"
-    },
     "codecompanion.nvim": {
       "rev": "86118411be00f0451a59c5ef7972c437e979e1b7",
       "src": "https://github.com/olimorris/codecompanion.nvim",
       "version": "20.0.0 - 21.0.0"
+    },
+    "easyjump.tmux": {
+      "rev": "06fc9e111ac3ff916e6834262ebc4171284424ce",
+      "src": "https://github.com/roy2220/easyjump.tmux"
     },
     "grapple.nvim": {
       "rev": "b41ddfc1c39f87f3d1799b99c2f0f1daa524c5f7",
@@ -20,6 +20,10 @@
     "kanagawa": {
       "rev": "bb85e4bfc8d89b0e62c8fa53ccdd13d12e2f77b3",
       "src": "https://github.com/rebelot/kanagawa.nvim"
+    },
+    "kanso": {
+      "rev": "1afbbb449aa0254823dbe1932e3cbb51886ff9fe",
+      "src": "https://github.com/webhooked/kanso.nvim"
     },
     "markview.nvim": {
       "rev": "ecc5a8867daa1856f8bcc5fdbceca8f5a5ce5f5d",
@@ -115,13 +119,13 @@
       "rev": "882c996cf28183f4d63640de0b4c02ec886d01f2",
       "src": "https://github.com/folke/snacks.nvim"
     },
-    "zig.vim": {
-      "rev": "4842ab8cb1b000a9acb0a06170d404d12a154918",
-      "src": "https://codeberg.org/ziglang/zig.vim"
-    },
     "tokyonight.nvim": {
       "rev": "cdc07ac78467a233fd62c493de29a17e0cf2b2b6",
       "src": "https://github.com/folke/tokyonight.nvim"
+    },
+    "zig.vim": {
+      "rev": "4842ab8cb1b000a9acb0a06170d404d12a154918",
+      "src": "https://codeberg.org/ziglang/zig.vim"
     }
   }
 }

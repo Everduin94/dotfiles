@@ -3,7 +3,7 @@ set -eu
 
 repo_dir=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 source_file="$repo_dir/mac/hex/.local/share/hex/dictation-processing.json"
-support_dir="$HOME/Library/Application Support/voice-control"
+support_dir="$HOME/Library/Application Support/hex"
 settings_file="$support_dir/settings.json"
 
 if pgrep -f '/Hex.app/Contents/MacOS/hex' >/dev/null; then
@@ -12,7 +12,7 @@ if pgrep -f '/Hex.app/Contents/MacOS/hex' >/dev/null; then
 fi
 
 if [ ! -f "$settings_file" ]; then
-  echo "Hex settings not found. Launch Hex and complete setup first." >&2
+  echo "Hex settings not found. Launch Hex 3+ once so it writes its settings, then quit it and rerun." >&2
   exit 1
 fi
 

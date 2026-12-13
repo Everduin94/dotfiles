@@ -12,4 +12,4 @@
 - If the user wants fonts, run `install/install-iosevka-font.sh` from the dotfiles repo.
 - On macOS, run `install/macos-adjustments.sh` to set fast key repeat, disable Spotlight shortcuts, and turn on Dock auto-hide. Caps Lock is handled by Karabiner.
 - If the user stowed a Raycast export to `~/.config/raycast/config.rayconfig`, run `install/raycast-import.sh`. If they are not `everduin94`, they should replace that file with their own Raycast export first.
-- For Hex, launch it and complete setup first. To restore tracked corrections, quit Hex and run `install/hex-import.sh`. Run `install/hex-save.sh` after changing corrections in the UI.
+- For Hex, launch it and complete setup first (Hex 3+ keeps settings in `~/Library/Application Support/hex/settings.json` and does not import 2.x `voice-control` data). To restore tracked corrections, quit Hex and run `install/hex-import.sh`. Run `install/hex-save.sh` after changing corrections in the UI.

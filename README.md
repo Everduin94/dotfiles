@@ -43,7 +43,8 @@ Some configuration will still be required depending on what you stowed.
 - Update `all/git/.gitconfig` with your name / email.
 - Update the `projects` file if you use the project picker.
 - If you use Raycast, replace `mac/raycast/.config/raycast/config.rayconfig` with your own export before importing it.
-- Hex stores corrections inside `~/Library/Application Support/voice-control/settings.json`. Quit Hex, then use `install/hex-save.sh` to update the tracked snapshot or `install/hex-import.sh` to restore it without replacing unrelated settings.
+- Hex 3+ stores corrections inside `~/Library/Application Support/hex/settings.json` (2.x used `voice-control`, which 3.0 ignores). Quit Hex, then use `install/hex-save.sh` to update the tracked snapshot or `install/hex-import.sh` to restore it without replacing unrelated settings.
+- Hex's transform config (`mac/hex/.config/hex/hex.config.ts`) is copied, not stowed, because Hex refuses a symlinked config; run `install/hex-config.sh` after editing it, then approve its exec permission in Hex's Output pane. "Send to Pi" routes a dictation whose first word is "execute" to `~/.pi/agent/pi-dictate.sock`.
 
 ## 🖥️ Start from Zero (Mac)
 
@@ -75,6 +76,7 @@ gh auth setup-git
 ./install/install-node.sh
 ./install/install-pi-agent.sh
 ./install/install-npm-globals.sh
+./install/install-local-clis.sh # links ~/dev/better-prompts (better-prompts, bprompts)
 
 # Optional
 ./install/install-browsers.sh
@@ -83,6 +85,11 @@ gh auth setup-git
 ./install/raycast-import.sh
 ./install/hex-import.sh # after completing Hex setup and quitting Hex
 ```
+
+**Hex upgrade from 2.x**
+- Hex 3 is a new app (bundle `anomaly.hex`) and starts fresh: it ignores `~/Library/Application Support/voice-control`.
+- Re-grant Microphone, Accessibility, and (if used) Screen & System Audio Recording, and turn Launch at login back on.
+- Finish setup so `~/Library/Application Support/hex/settings.json` exists, quit Hex, then run `./install/hex-import.sh` to restore tracked corrections.
 
 **Manual Improvements**
 - Increase key repeat: System > Keyboard: Max both settings

@@ -1,0 +1,8 @@
+[tools]
+node = "22.23.4"
+pnpm = "11.25.0"
+
+[env]
+# Arch's vips (8.18.x) satisfies sharp's minimum, which sends sharp down its
+# build-from-source path. Prefer the prebuilt binaries.
+SHARP_IGNORE_GLOBAL_LIBVIPS = "1"

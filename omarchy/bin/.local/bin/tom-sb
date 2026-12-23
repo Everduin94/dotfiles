@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Supabase for Tomatillo: one fixed-port stack (54321-54327) shared by every worktree.
+# Always run from the main checkout, which is the worktree that owns the stack.
+#
+#   tom-sb            status
+#   tom-sb start      start the stack (migrations applied on boot)
+#   tom-sb stop       stop it
+#   tom-sb seed       create/refresh the test accounts
+#   tom-sb reset      wipe and re-apply migrations, then seed
+#   tom-sb urls       the env line the app and scripts need
+set -euo pipefail
+
+main="$HOME/dev/tomatillo-worktrees/tomatillo"
+cd "$main"
+
+# Works from non-login shells too: same fallback ~/.bashrc applies.
+if ! docker info >/dev/null 2>&1 && [ -S "/run/user/$(id -u)/podman/podman.sock" ]; then
+  export DOCKER_HOST="unix:///run/user/$(id -u)/podman/podman.sock"
+fi
+
+case "${1:-status}" in
+  start) npx supabase start ;;
+  stop) npx supabase stop ;;
+  status) npx supabase status ;;
+  seed) npm run seed-test-users ;;
+  reset) npx supabase db reset --yes && npm run seed-test-users ;;
+  urls) npx supabase status -o env ;;
+  *)
+    echo "usage: tom-sb [start|stop|status|seed|reset|urls]" >&2
+    exit 2
+    ;;
+esac

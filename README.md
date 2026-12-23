@@ -12,7 +12,7 @@
 - MacOS `Work / Mobile`
 
 > [!NOTE]
-> This repository is managed by GNU Stow. Install packages from the OS-level folders `all`, `mac`, and `arch`.
+> This repository is managed by GNU Stow. Install packages from the OS-level folders `all`, `mac`, `arch` and `omarchy`.
 
 ## 📦 Installation
 

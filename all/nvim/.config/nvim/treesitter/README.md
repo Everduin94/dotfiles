@@ -18,9 +18,13 @@
 - `html`
   - used for `html`
   - used for `htmlangular`
+- `html_tags`
+  - queries only, installed from `nvim-treesitter`; inherited by `html` and `svelte`
 - `css`
 - `scss`
 - `svelte`
+  - parser from `tree-sitter-grammars/tree-sitter-svelte`
+  - queries from `nvim-treesitter` (styled expressions, `<script lang="ts">`, `<style lang="scss">`)
 - `yaml`
 - `zig`
   - used by neotest for Zig test discovery

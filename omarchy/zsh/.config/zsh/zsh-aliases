@@ -1,0 +1,23 @@
+#!/bin/sh
+# Omarchy aliases. Kept small on purpose: arch/zsh has the long tail.
+
+# For when keys break
+alias archlinx-fix-keys="sudo pacman-key --init && sudo pacman-key --populate archlinux && sudo pacman-key --refresh-keys"
+
+# Neovim
+alias n="nvim"
+alias nv="NVIM_TRANSPARENT=1 nvim"
+
+# eza
+alias ll="eza -lh --git"
+alias la="eza -lah --git"
+alias lt="eza --tree --level=2"
+
+# git
+alias gs="git status -sb"
+alias gd="git diff"
+alias gl="git log --oneline --graph --decorate -20"
+
+# worktrees and the shared Tomatillo Supabase stack
+alias wt="tom-wt"
+alias sb="tom-sb"

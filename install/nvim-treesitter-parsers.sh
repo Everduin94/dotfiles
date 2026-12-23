@@ -63,9 +63,28 @@ patch_native_javascript_queries
 install_repo "html" "https://github.com/tree-sitter/tree-sitter-html.git"
 install_repo "css" "https://github.com/tree-sitter/tree-sitter-css.git"
 install_repo "scss" "https://github.com/serenadeai/tree-sitter-scss.git"
-install_repo "svelte" "https://github.com/Himujjal/tree-sitter-svelte.git"
+install_repo "svelte" "https://github.com/tree-sitter-grammars/tree-sitter-svelte.git"
 install_repo "yaml" "https://github.com/tree-sitter-grammars/tree-sitter-yaml.git"
 install_repo "zig" "https://github.com/tree-sitter-grammars/tree-sitter-zig.git"
+
+# nvim-treesitter keeps the curated queries (including the queries-only
+# html_tags language that html and svelte inherit) and matches the grammars
+# above. Parser repos lag behind, especially svelte's injected expressions.
+NVIM_TREESITTER_REPO="$WORK_DIR/nvim-treesitter"
+echo "Fetching nvim-treesitter queries"
+git clone --depth=1 --branch main https://github.com/nvim-treesitter/nvim-treesitter.git "$NVIM_TREESITTER_REPO" >/dev/null 2>&1
+
+install_nvim_treesitter_queries() {
+  local lang="$1"
+  local src="$NVIM_TREESITTER_REPO/runtime/queries/$lang"
+
+  rm -rf "$QUERY_DIR/$lang"
+  mkdir -p "$QUERY_DIR/$lang"
+  cp -R "$src/." "$QUERY_DIR/$lang/"
+}
+
+install_nvim_treesitter_queries "html_tags"
+install_nvim_treesitter_queries "svelte"
 
 TYPESCRIPT_REPO="$WORK_DIR/typescript-repo"
 echo "Installing typescript"

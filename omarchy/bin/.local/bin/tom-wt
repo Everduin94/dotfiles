@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Tomatillo shortcut for `wt tomatillo`. See ~/.local/bin/wt for the real thing.
+exec "$(dirname "$0")/wt" tomatillo "$@"

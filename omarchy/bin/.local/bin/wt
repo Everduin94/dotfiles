@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# Sibling worktrees for every repo under ~/dev.
+#
+#   wt                        list worktrees of the repo you are standing in
+#   wt <branch>               create/open a worktree for the repo you are standing in
+#   wt <repo>                 list worktrees of <repo>
+#   wt <repo> <branch>        create/open a worktree for <repo>
+#   ... -b                    force a new branch off origin/main
+#
+# Layout: ~/dev/<repo>-worktrees/<repo> is the main checkout that owns .git;
+# every branch is a sibling folder next to it.
+set -euo pipefail
+
+root="$HOME/dev"
+
+repo_from_pwd() {
+  local rest dir
+  case "$PWD" in
+    "$root"/*-worktrees/*)
+      rest=${PWD#"$root"/}
+      dir=${rest%%/*}
+      case "$dir" in
+        *-worktrees) printf '%s' "${dir%-worktrees}" ;;
+      esac
+      ;;
+  esac
+}
+
+slug() { printf '%s' "${1#origin/}" | tr '/' '-'; }
+
+main_of() { printf '%s/%s-worktrees/%s' "$root" "$1" "$1"; }
+
+repo=""
+if [ $# -gt 0 ] && [ -d "$(main_of "$1")" ]; then
+  repo=$1
+  shift
+fi
+[ -n "$repo" ] || repo=$(repo_from_pwd) || true
+
+if [ -z "$repo" ]; then
+  echo "usage: wt [<repo>] [<branch>] [-b]" >&2
+  echo "repos: $(cd "$root" && ls -d *-worktrees 2>/dev/null | sed 's/-worktrees//' | tr '\n' ' ')" >&2
+  exit 2
+fi
+
+main=$(main_of "$repo")
+[ -d "$main/.git" ] || {
+  echo "not a checkout: $main" >&2
+  exit 1
+}
+
+if [ $# -eq 0 ]; then
+  git -C "$main" worktree list
+  exit 0
+fi
+
+branch=${1#origin/}
+new=0
+[ "${2:-}" = "-b" ] && new=1
+target="$root/$repo-worktrees/$(slug "$branch")"
+
+git -C "$main" fetch --prune origin
+
+if [ -d "$target" ]; then
+  echo "already checked out: $target"
+  exit 0
+fi
+
+if [ "$new" -eq 0 ] && git -C "$main" rev-parse --verify --quiet "refs/remotes/origin/$branch" >/dev/null; then
+  git -C "$main" worktree add --track -b "$branch" "$target" "origin/$branch"
+elif [ "$new" -eq 1 ]; then
+  git -C "$main" worktree add -b "$branch" "$target" origin/main
+else
+  git -C "$main" worktree add "$target" "$branch"
+fi
+
+for env_file in .env .env.local .env.localdev .env.development; do
+  if [ -f "$main/$env_file" ]; then
+    ln -sfn "$main/$env_file" "$target/$env_file"
+  fi
+done
+
+echo
+echo "worktree: $target"
+if [ -f "$target/pnpm-lock.yaml" ]; then
+  echo "next:     cd $target && pnpm install"
+elif [ -f "$target/package-lock.json" ]; then
+  echo "next:     cd $target && npm ci"
+fi

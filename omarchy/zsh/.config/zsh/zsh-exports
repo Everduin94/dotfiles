@@ -1,0 +1,14 @@
+#!/bin/sh
+# Shared exports, kept sh-compatible because scripts source it too.
+
+export DEV_FOLDER="$HOME/dev"
+
+export EDITOR=nvim
+export VISUAL=nvim
+
+export PATH="$HOME/.local/bin:$PATH"
+export MANPAGER='nvim +Man!'
+export MANWIDTH=999
+
+export LANG=en_US.UTF-8
+export LC_CTYPE=en_US.UTF-8

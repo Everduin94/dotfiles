@@ -1,0 +1,12 @@
+#!/bin/sh
+# Omarchy shell functions. arch/zsh has the long tail.
+
+mkcd() { mkdir -p "$1" && cd "$1" || return 1; }
+
+dev() { cd "$DEV_FOLDER/${1:-}" || return 1; }
+
+repo() {
+  local pick
+  pick=$(ls -d "$DEV_FOLDER"/*/ 2>/dev/null | sed 's:/$::' | fzf --prompt='repo> ') || return 1
+  cd "$pick" || return 1
+}

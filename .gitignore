@@ -17,6 +17,9 @@ nvim/
 !all/nvim/.config/nvim/
 nvim.bak/
 zsh/
+# omarchy carries a real zsh package; the bare `zsh/` ignore above is for stray copies
+!omarchy/zsh/
+!omarchy/zsh/.config/zsh/
 all/nvim/.config/nvim/autoload
 all/nvim/.config/nvim/autoload/**
 all/nvim/.config/nvim/autoload/plugged/**
